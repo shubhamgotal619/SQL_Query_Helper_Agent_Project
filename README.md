@@ -1,6 +1,6 @@
-# Email Humanizer - LangChain Single Agent Project
+# SQL Query Helper Agent - LangChain Single Agent Project
 
-A beginner-friendly project that teaches you how to build a **single agent** using **LangChain + OpenAI**. The agent takes a brief email idea and generates a natural, human-sounding email.
+A beginner-friendly project that teaches you how to build a **single agent** using **LangChain + OpenAI**. The agent accepts a brief SQL query requirement written in plain English, generates the corresponding SQL query, and provides a detailed explanation in simple terms so that a non-technical user can easily understand it.
 
 ## What You'll Learn
 
@@ -13,27 +13,27 @@ A beginner-friendly project that teaches you how to build a **single agent** usi
 ## How It Works
 
 ```
-User's email idea
+User's sql query requirement
        |
        v
-  [Agent thinks: "I need to draft an email first"]
+  [Agent thinks: "I need to understand the requirement first given in the plain text"]
        |
        v
-  [Tool: draft_email] --> creates a formal, structured email
+  [Tool: generate_sql_query] --> creates a sql query
        |
        v
-  [Agent thinks: "Now I should humanize this draft"]
+  [Agent thinks: "Now I need to explain the written query so non technical person can understand it"]
        |
        v
-  [Tool: humanize_email] --> rewrites it to sound natural and warm
+  [Tool: explain_sql_query] --> Write the proper explaination of query in plain english text
        |
        v
-  Final humanized email returned to user
+  Final sql query and its explaination returned to user
 ```
 
 ## Prerequisites
 
-- Python 3.10 or higher
+- Python 3.13 or higher
 - An OpenAI API key ([get one here](https://platform.openai.com/api-keys))
 
 ## Setup
@@ -41,7 +41,7 @@ User's email idea
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/NisargKadam/Langchain_sample_project.git
+git clone https://github.com/shubhamgotal619/Langchain_sample_project.git
 cd Langchain_sample_project
 ```
 
@@ -85,60 +85,67 @@ OPENAI_API_KEY=sk-your-actual-key-here
 ## Run
 
 ```bash
-python email_humanizer.py
+python SQL_Query_Helper_Agent.py
 ```
 
 You'll see an interactive prompt:
 
 ```
 ============================================================
-  EMAIL HUMANIZER AGENT
+  SQL QUERY HELPER AGENT
   Powered by LangChain + OpenAI
 ============================================================
 
-Describe the email you want to write, and the agent will
-create a natural, human-sounding email for you.
+Describe the SQL query you want to write, and the agent will
+create a structured, optimized SQL query for you.
 
 Type 'quit' to exit.
 
-Your email idea:
+Your SQL query requirement:
 ```
 
-Type your email idea (e.g., `thank my team for finishing the project on time`) and the agent will generate a humanized email. You'll also see detailed logs showing the agent's reasoning and tool calls.
+Your SQL query requirement: Write a SQL query to extracts the customer details who placed iphone order yesterday
+ You'll also see detailed logs showing the agent's reasoning and tool calls.
 
 ## Example
 
 **Input:**
 ```
-thank my team for finishing the project on time
+Write a SQL query to extracts the customer details who placed iphone order yesterday       
 ```
 
 **Output:**
 ```
-Subject: Huge Thanks for Your Amazing Work on the Project!
+============================================================
+YOUR SQL QUERY:
+============================================================
+The SQL query below retrieves the unique details of customers who placed an order containing any iPhone product yesterday:
 
-Hey Team,
-
-I hope you're all doing well! I just wanted to take a minute to say a big
-thank you for all the hard work you put into getting the project done on time.
-Your dedication and teamwork really made a difference, and I can't tell you
-how much I appreciate it.
-
-Each of you brought something special to the table, and I'm so proud to be
-part of such a talented group. Let's keep this momentum going and continue
-to achieve great things together!
-
-Thanks again for everything!
-
-Best,
-[Your Name]
+```sql
+SELECT DISTINCT c.customer_id, c.customer_name, c.email, c.phone
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN products p ON oi.product_id = p.product_id
+WHERE p.product_name LIKE '%iPhone%'
+  AND o.order_date = CURRENT_DATE - INTERVAL '1' DAY;
 ```
+
+Explanation:
+- It starts from the customers table and joins with orders to find their orders.
+- Then it joins with order_items and products to identify products ordered.
+- It filters to only include products with "iPhone" in their name.
+- It further filters orders placed exactly yesterday.
+- Finally, it selects distinct customer details (id, name, email, phone) to avoid duplicates if multiple iPhone products were ordered.
+
+This way, you get a clean list of customers who bought iPhones yesterday along with their contact information.
+============================================================
 
 ## Project Structure
 
 ```
 .
-├── email_humanizer.py   # Main agent code (fully commented)
+├── SQL_Query_Helper_Agent.py   # Main agent code (fully commented)
 ├── requirements.txt     # Python dependencies
 ├── .env.example         # API key template
 ├── .gitignore           # Keeps secrets and venv out of git
